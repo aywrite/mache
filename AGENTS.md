@@ -45,8 +45,11 @@ same version and move in the same commit. `tests/test_examples.py` holds them to
 it.
 Merging that pull request tags `vX.Y.Z` on
 the commit that carries the version and starts the release, which refuses a tag
-that does not match `__version__`, builds the sdist and the wheel, publishes
-them and makes the GitHub release from the tag's message. Closing the pull
+that does not match `__version__`, builds the sdist and the wheel, plays a
+small match through `strength.yml` at the new tag, publishes them and makes the
+GitHub release from the tag's message. `match.yml` is that match, and it also
+runs on pull requests, except on the release branch, whose pins name a tag that
+is not cut yet. A release whose match fails has a tag and nothing published. Closing the pull
 request without merging calls the release off, since nothing is tagged or
 published until it lands.
 

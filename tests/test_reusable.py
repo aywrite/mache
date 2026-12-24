@@ -420,6 +420,18 @@ def test_the_two_sides_never_share_a_name():
     assert "format('{0}-candidate', steps.candidate.outputs.name)" in body
 
 
+def test_a_release_plays_a_match_before_it_publishes():
+    # the pins name the tag being released, so this is the one place its
+    # strength.yml and its actions run together before anybody has them
+    body = text_of("release.yml")
+    assert (
+        "\n  match:\n    needs: build\n    uses: ./.github/workflows/match.yml\n"
+        in (body)
+    )
+    assert "\n  publish:\n    needs: [build, match]\n" in body
+    assert "uses: ./.github/workflows/strength.yml" in text_of("match.yml")
+
+
 def test_a_batch_names_itself_in_the_artifacts_it_writes_and_reads():
     # every batch of one test shares a run id and an attempt. Without the
     # batch in the name, a later batch would collide on upload and its summary
