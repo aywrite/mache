@@ -240,6 +240,9 @@ jobs:
           seed: ${{ inputs.seed }}
           batch: ${{ inputs.batch }}
           batches: ${{ inputs.batches }}
+          # where these end in an opening, that is where the batch starts, and
+          # the seed and the batch are not read
+          prior_pairs: ${{ inputs.prior_pairs }}
           time_control: ${{ inputs.time_control }}
           candidate_time_control: ${{ inputs.candidate_time_control }}
           hash_mb: ${{ inputs.hash_mb }}
@@ -296,6 +299,9 @@ jobs:
             echo "shard: ${SHARD}"
             echo "start: ${START:-not chosen, the shard did not get that far}"
             echo "pairs: ${PAIRS}"
+            # the summary reads this back, so that the batch after this one
+            # starts here
+            echo "next_opening: ${NEXT_OPENING:-not worked out, the shard did not get that far}"
             echo "time_control: ${TIME_CONTROL}"
             if [ -n "$CANDIDATE_TIME_CONTROL" ]; then
               echo "candidate_time_control: ${CANDIDATE_TIME_CONTROL}"
@@ -371,6 +377,21 @@ jobs:
           pattern: ${{ env.ARTIFACTS }}-shard-*
           path: shards
 
+      # A matrix job's outputs are whichever shard wrote last, so this comes
+      # from the manifests. Every shard works out the same one, and any shard
+      # that got as far as choosing its openings will do.
+      - name: Find the opening the next batch starts at
+        id: opening
+        run: |
+          mkdir -p shards
+          next=$(find shards -name manifest.txt \
+            -exec sed -n 's/^next_opening: \([0-9][0-9]*\)$/\1/p' {} + | sort -u)
+          if [ "$(wc -w <<< "$next")" -ne 1 ]; then
+            echo "::warning::the manifests name no single next opening, so the pairs go on without one"
+            next=
+          fi
+          echo "next=${next}" >> "$GITHUB_OUTPUT"
+
       - uses: aywrite/mache/actions/summarise-match@v0.9.0
         id: summary
         with:
@@ -388,10 +409,11 @@ jobs:
           elo1: ${{ inputs.elo1 }}
           sprt_model: ${{ inputs.sprt_model }}
           prior_pairs: ${{ inputs.prior_pairs }}
+          next_opening: ${{ steps.opening.outputs.next }}
           provenance: >-
             The games, the results and a manifest of what each shard played are
             kept as the
             `${{ env.ARTIFACTS }}-shard-<i>`
-            artifacts. The openings came from seed
-            ${{ inputs.seed }}${{ inputs.batches > 1 && format(', batch {0} of {1}', inputs.batch, inputs.batches) || '' }},
-            which replays this schedule.
+            artifacts. The openings
+            ${{ contains(inputs.prior_pairs, '@') && format('follow on from the earlier batches, and `prior_pairs` set to `{0}`', inputs.prior_pairs) || format('came from seed {0}{1}, which', inputs.seed, inputs.batches > 1 && format(', batch {0} of {1}', inputs.batch, inputs.batches) || '') }}
+            replays this schedule.

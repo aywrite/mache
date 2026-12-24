@@ -85,7 +85,10 @@ on:
         type: string
         default: logistic
       prior_pairs:
-        description: The pair counts of the batches already played. Empty for the first.
+        description: >
+          What the last run of this test gave as `carried`: the pair counts and
+          the opening to go on from, as `4,18,72,38,18@20168`. Empty for the
+          first run.
         type: string
         default: ""
       batches:
@@ -182,8 +185,8 @@ on:
           || jobs.batch1.outputs.verdict }}
       carried:
         description: >
-          The pair counts of the whole test, for a caller carrying it on in
-          another run. That is what an inconclusive verdict is handed back for.
+          The pair counts of the whole test and the opening after them, for a
+          caller carrying it on in another run. That is what an inconclusive verdict is handed back for.
         value: >-
           ${{ jobs.batch12.outputs.carried
           || jobs.batch11.outputs.carried
@@ -295,8 +298,9 @@ jobs:
   # The batch ladder. Actions has no loop and `uses:` is not an expression, so
   # the stages are written out, and the count above is how deep this file goes.
   # Each waits on the one before and plays only where it settled nothing, which
-  # is the early stop: a decided test stops playing. They share a seed, and
-  # batch.yml's reservation is what keeps them off each other's openings.
+  # is the early stop: a decided test stops playing. The pairs each is handed end
+  # in the opening the last one reached, which is what keeps them off each
+  # other's openings.
   #
   # A run that is not a sequential test has no verdict to be inconclusive, so
   # it stops after the first stage whatever `batches` says.

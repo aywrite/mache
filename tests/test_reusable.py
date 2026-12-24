@@ -39,6 +39,7 @@ The files are read as text as well as parsed, because what is being checked is
 partly how they are written.
 """
 
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -308,6 +309,44 @@ def test_a_stage_plays_only_where_the_one_before_settled_nothing():
         assert guard in body, f"batch{stage} is not guarded on batch{stage - 1}"
         carried = f"prior_pairs: ${{{{ needs.batch{stage - 1}.outputs.carried }}}}"
         assert carried in body, f"batch{stage} does not carry batch{stage - 1}'s pairs"
+
+
+def test_a_batch_carries_the_opening_it_ended_at():
+    # without all of these a second run starts at its own seed, which can be
+    # among the openings the first one played
+    body = text_of("batch.yml")
+    play, summarise = body.split("\n  summarise:\n")
+    assert play.count("prior_pairs: ${{ inputs.prior_pairs }}") == 1
+    assert 'echo "next_opening: ${NEXT_OPENING:-' in play
+    assert "next_opening: ${{ steps.opening.outputs.next }}" in summarise
+
+
+@pytest.mark.parametrize(
+    "manifests,found",
+    [
+        (["next_opening: 120", "next_opening: 120"], "120"),
+        (["next_opening: 120", "next_opening: not worked out, the"], "120"),
+        (["next_opening: not worked out, the"], ""),
+        (["next_opening: 120", "next_opening: 130"], ""),
+        ([], ""),
+    ],
+)
+def test_the_opening_is_read_from_the_manifests(tmp_path, manifests, found):
+    step = text_of("batch.yml").split("        id: opening\n        run: |\n")[1]
+    script = step.split("\n\n")[0]
+    (tmp_path / "shards").mkdir()
+    for index, line in enumerate(manifests):
+        shard = tmp_path / "shards" / str(index)
+        shard.mkdir()
+        (shard / "manifest.txt").write_text(f"pairs: 50\n{line}\nseed: 7\n")
+    output = tmp_path / "output"
+    subprocess.run(
+        ["bash", "-eo", "pipefail", "-c", script],
+        cwd=tmp_path,
+        env={**os.environ, "GITHUB_OUTPUT": str(output)},
+        check=True,
+    )
+    assert output.read_text() == f"next={found}\n"
 
 
 def test_a_stage_plays_only_where_the_caller_asked_for_it():
