@@ -1,8 +1,8 @@
 # What hosted runners can measure
 
 A run of `strength.yml` with its defaults plays 500 games over five shards,
-which is 250 pairs. A sequential test given `batches: 4` plays up to four such
-batches in one run, 1,000 pairs. It stops early if a batch settles the test,
+which is 250 pairs. A sequential test given `batches: 12` plays up to twelve
+such batches in one run, 3,000 pairs. It stops early if a batch settles the test,
 and otherwise hands back the counts for the next run to carry on from.
 
 For an estimate on its own, the 95% margin in normalized elo, as mache works
@@ -30,9 +30,9 @@ which three pairs in five score one point, shifted to each true difference:
 | [0, 5] | about 13,000 to 14,000 pairs | about 26,000 pairs |
 
 Those are averages, and the spread around them is wide: about one test in ten
-ran to nearly twice the average or longer. At 1,000 pairs a run, the averages
-come to about four to seven runs for [0, 10] and about thirteen to twenty-six
-for [0, 5]. The normalized model is what `match-estimate --model normalized`
+ran to nearly twice the average or longer. At 3,000 pairs a run, the averages
+come to between one and three runs for [0, 10] and about four to nine for
+[0, 5]. The normalized model is what `match-estimate --model normalized`
 uses, and what `strength.yml` and `actions/summarise-match` use when given
 `sprt_model: normalized`. Both default to logistic elo, so `strength.yml`'s
 default bounds of [0, 10] are not the first row above, and how long a logistic

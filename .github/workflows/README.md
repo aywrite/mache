@@ -98,10 +98,10 @@ before it reports inconclusive:
 ```yaml
       sprt: true
       games: 500
-      batches: 4
+      batches: 12
 ```
 
-`games` is the size of one batch either way, so this plays up to 2,000 and
+`games` is the size of one batch either way, so this plays up to 6,000 and
 stops as soon as the pooled pairs cross a bound. The default is `1`, which is
 one batch and exactly what a caller played before this existed.
 
@@ -111,13 +111,11 @@ the ceiling; asking for more is refused rather than quietly truncated. A test
 that wants more carries on in a second run, the way every batch did before:
 take the `carried` output and hand it to the next run as `prior_pairs`.
 
-A second run has a seed of its own, so it can start among the openings the
-first one played, and those would then be counted twice. Until these workflows
-carry the opening themselves, set `seed` in the second run to the first run's
-seed plus the pairs that run was planned for (`games` / 2 x `batches`), and
-keep `games`, `shards` and `batches` the same. The first run's seed is in its
-summary, and is its run id where none was given. More `batches` in the first
-run avoids all of this.
+`carried` ends in the opening the test had reached, as in
+`4,18,72,38,18@20168`, and the next run starts there. Hand it over whole. With
+the counts alone the run starts where its own seed says, which can be among the
+openings already played, and those are then counted twice. Counts from a release
+before 0.9.0 have no opening in them.
 
 `elo0` and `elo1` are logistic elo unless `sprt_model` says `normalized`. A
 test carried on in a second run should be given the same model again. Nothing
@@ -128,12 +126,12 @@ how long a normalized test runs at two sets of bounds.
 
 Three outputs come back rather than one. `verdict` is `passed`, `failed` or
 `inconclusive`, and is empty when the run was not a sequential test. `carried`
-is the pair counts of the whole test. `line` is the last batch that played.
+is the pair counts of the whole test and the opening after them. `line` is the last batch that played.
 
 Two things follow from the batches sharing a run.
 
-**They share a seed**, and the book is reserved for the test rather than for
-each batch, so no two of them play the same opening. This is not a detail: the
+**Each starts where the one before it ended**, so no two of them play the same
+opening. This is not a detail: the
 batches are pooled, and a position played twice would be counted twice. A
 caller writing its own job graph out of the actions has to pass `batch` and
 `batches` to `play-shard` itself, or every batch starts where the first one

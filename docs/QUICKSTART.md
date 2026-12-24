@@ -173,24 +173,25 @@ playing until it can say whether the change is at least a given amount better.
       elo0: 0
       elo1: 10
       games: 500
-      batches: 4
+      batches: 12
       prior_pairs: ${{ inputs.prior_pairs }}
 ```
 
 - `elo0` and `elo1` are the bounds, in logistic elo
 - `games` is the size of one batch
-- `batches: 4` lets one run play up to four batches, and it stops as soon as the
-  test passes or fails
+- `batches: 12` lets one run play up to twelve batches (the most it can), and it
+  stops as soon as the test passes or fails
 
-If four batches aren't enough the verdict is inconclusive, and it ends with
+If twelve batches aren't enough the verdict is inconclusive, and it ends with
 something like:
 
 ```
-Launch another batch with prior_pairs set to 4,18,72,38,18.
+Launch another batch with prior_pairs set to 165,685,1240,715,195@20168.
 ```
 
-Run the workflow again with those numbers in `prior_pairs` to carry on the same
-test. mache doesn't store anything between runs, so if you lose the numbers
+Run the workflow again with all of that in `prior_pairs` to carry on the same
+test. The part after the `@` is the opening to go on from, which stops the next
+run replaying games you already have. mache doesn't store anything between runs, so if you lose the numbers
 you have to start over.
 
 Keep the candidate, baseline and bounds the same from one run to the next, and

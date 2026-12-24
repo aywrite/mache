@@ -21,6 +21,7 @@ All notable changes to this project will be documented in this file.
 
 - *(ci)* Let strength.yml chain up to twelve batches
 - *(ci)* Let strength.yml give the candidate a clock of its own
+- *(ci)* Start each batch of strength.yml where the last one ended, in a second run as well
 
 ## [0.8.0] - 2026-10-08
 
