@@ -4,13 +4,13 @@ Pools every shard's games, estimates the difference between the two sides and
 writes the run's summary. For a sequential test this is where it is judged.
 
 ```yaml
-- uses: aywrite/mache/actions/setup@<sha> # v0.8.0
+- uses: aywrite/mache/actions/setup@<sha> # v0.9.0
   with:
     estimator_only: true
 - uses: actions/download-artifact@<sha> # v8.0.2
   with:
     path: shards
-- uses: aywrite/mache/actions/summarise-match@<sha> # v0.8.0
+- uses: aywrite/mache/actions/summarise-match@<sha> # v0.9.0
   id: summary
   with:
     candidate: new

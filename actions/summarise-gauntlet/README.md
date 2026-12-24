@@ -4,13 +4,13 @@ Pools every rung of a gauntlet, fits a rating against the ladder and writes the
 run's summary.
 
 ```yaml
-- uses: aywrite/mache/actions/setup@<sha> # v0.8.0
+- uses: aywrite/mache/actions/setup@<sha> # v0.9.0
   with:
     estimator_only: true
 - uses: actions/download-artifact@<sha> # v8.0.2
   with:
     path: rungs
-- uses: aywrite/mache/actions/summarise-gauntlet@<sha> # v0.8.0
+- uses: aywrite/mache/actions/summarise-gauntlet@<sha> # v0.9.0
   with:
     engine_name: new
     candidate_sha: ${{ needs.plan.outputs.candidate_sha }}
