@@ -868,6 +868,16 @@ def sequential(sprt: Sprt) -> str:
             )
         ),
     }
+    # A test that reaches a bound ends there, so the runs that pass are the ones
+    # that were reading high. A test still going has not been picked that way
+    if sprt.verdict != "inconclusive" and sprt.estimate.margin is not None:
+        high = sprt.verdict == "passed"
+        means[sprt.verdict] += (
+            " The test stopped because of what the games said, so the estimate"
+            f" is likely to {'overstate' if high else 'understate'} the"
+            " difference. A match of a length fixed beforehand does not have"
+            " that bias."
+        )
     # the table above is this batch, so a test carrying earlier batches has a
     # second figure, and the trailer states that one rather than the table's
     pooled = sprt.estimate
