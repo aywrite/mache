@@ -98,6 +98,12 @@ class TestShards:
         # the summary prints them with spaces, and they are pasted back
         assert shards(100, 1, sprt="true", prior="1, 2, 3, 4, 5").returncode == 0
 
+    def test_prior_pairs_without_a_test_are_refused(self):
+        # they were dropped in silence, and the report was of one batch
+        result = shards(100, 1, sprt="false", prior="1,2,3,4,5")
+        assert result.returncode != 0
+        assert "sprt is off" in result.stderr
+
     def test_an_empty_prior_is_the_first_batch(self):
         assert shards(100, 1, sprt="true", prior="").returncode == 0
 
