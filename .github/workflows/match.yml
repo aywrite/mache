@@ -1,0 +1,99 @@
+name: Match
+
+# Plays a small match through strength.yml, the way a repository calling it
+# does. The unit tests read the reusable workflows and never run them, and
+# GitHub refuses things no reading of the files shows: a string handed to a
+# number input stopped every batch from 0.4.0 to 0.8.0, and each of those
+# releases was green.
+#
+# strength.yml pins its actions at the release this tree is, so what runs here
+# is this tree's workflows over that release's actions. The branch that
+# prepares a release pins a tag that is not cut yet, and there is nothing to
+# run there. release.yml calls this at the new tag instead, before it
+# publishes, so no release goes out with a strength.yml that has not played.
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: match-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  pins:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      cut: ${{ steps.tag.outputs.cut }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Is the release the workflows pin there yet
+        id: tag
+        run: |
+          tag="v$(python3 -c 'import mache; print(mache.__version__)')"
+          # 2 is ls-remote saying there is no such ref, and anything else is
+          # a question that was not answered
+          found=0
+          git ls-remote --exit-code origin "refs/tags/${tag}" > /dev/null || found=$?
+          case "$found" in
+            0) echo "cut=true" >> "$GITHUB_OUTPUT" ;;
+            2) echo "cut=false" >> "$GITHUB_OUTPUT"
+               echo "::notice::${tag} is not tagged yet, so the match is left to the release workflow" ;;
+            *) exit "$found" ;;
+          esac
+
+  match:
+    needs: pins
+    if: needs.pins.outputs.cut == 'true'
+    uses: ./.github/workflows/strength.yml
+    with:
+      # no candidate and no baseline, since a pull_request may not name one:
+      # this commit against the last release, which are the same engine
+      build: tests/fixtures/build_at.sh
+      sprt: true
+      elo0: 0
+      # close enough together that no eight pairs settle it, so that the
+      # second batch plays
+      elo1: 1
+      games: 8
+      shards: 2
+      batches: 2
+      seed: "7"
+      time_control: 1+0.01
+      candidate_time_control: 1.1+0.011
+      hash_mb: 16
+      max_match_minutes: 5
+      artifact_prefix: match
+      retention_days: 5
+
+  check:
+    needs: [pins, match]
+    if: always() && needs.pins.outputs.cut == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Both batches played and handed on where they ended
+        env:
+          RESULT: ${{ needs.match.result }}
+          VERDICT: ${{ needs.match.outputs.verdict }}
+          CARRIED: ${{ needs.match.outputs.carried }}
+          LINE: ${{ needs.match.outputs.line }}
+        run: |
+          echo "result=${RESULT} verdict=${VERDICT} carried=${CARRIED}"
+          echo "line=${LINE}"
+          [ "$RESULT" = "success" ]
+          [ "$VERDICT" = "inconclusive" ]
+          [ -n "$LINE" ]
+          # four pairs a batch, so eight are both of them. Seed 7 starts the
+          # first at 8, and mache/book_slice.py is what says so
+          [ "$(tr ',' '+' <<< "${CARRIED%@*}" | bc)" -eq 8 ]
+          [ "${CARRIED#*@}" = "16" ]

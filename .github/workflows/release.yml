@@ -55,8 +55,15 @@ jobs:
           name: dist
           path: dist/
 
-  publish:
+  # The first run of strength.yml over the actions this tag holds. The pins
+  # name this tag, so nothing before it could have run them together, and
+  # nothing is published if the match does not play.
+  match:
     needs: build
+    uses: ./.github/workflows/match.yml
+
+  publish:
+    needs: [build, match]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # The publish happens by trusted publishing, so the only credential is the
