@@ -53,6 +53,13 @@ if [ "$sprt" = "true" ]; then
     fi
 fi
 
+# The summary only reads these for a sequential test, so without one it would
+# report this batch alone and drop every pair played before it.
+if [ "$sprt" != "true" ] && [ -n "${prior_pairs//[[:space:]]/}" ]; then
+    echo "plan.sh: prior_pairs carries on a sequential test, and sprt is off" >&2
+    exit 1
+fi
+
 # whole pairs a shard, so the run plays a little under what was asked for
 pairs=$((games / shards / 2))
 if [ "$pairs" -lt 1 ]; then

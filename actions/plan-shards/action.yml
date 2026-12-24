@@ -26,7 +26,7 @@ inputs:
   prior_pairs:
     description: >
       The pair counts of the batches already played, as the last summary
-      printed them. Empty for the first batch.
+      printed them. Empty for the first batch, and refused without `sprt`.
     default: ""
   book:
     description: The book name the run asked for.
