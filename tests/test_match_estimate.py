@@ -789,6 +789,28 @@ class TestErrorRates:
         assert sprt.bounds == "(-2.94, 2.94)"
         assert sprt.rates == ""
 
+    @pytest.mark.parametrize(
+        "prior,verdict,lean",
+        [
+            ([0, 0, 100, 0, 6], "passed", "overstate"),
+            ([1, 0, 100, 0, 0], "failed", "understate"),
+            ([0, 0, 100, 0, 5], "inconclusive", None),
+        ],
+    )
+    def test_a_test_that_stopped_says_which_way_its_estimate_leans(
+        self, prior, verdict, lean
+    ):
+        sprt = match_estimate.Sprt([], 0, 10, prior)
+        assert sprt.verdict == verdict
+        printed = match_estimate.sequential(sprt)
+        for word in ("overstate", "understate"):
+            assert (f"likely to {word} the difference" in printed) == (word == lean)
+
+    def test_a_test_with_no_estimate_has_none_to_lean(self):
+        sprt = match_estimate.Sprt([], 0, 10, [0, 0, 0, 0, 1000])
+        assert sprt.verdict == "passed"
+        assert "overstate" not in match_estimate.sequential(sprt)
+
     def test_stricter_rates_can_leave_a_pass_unsettled(self):
         default = match_estimate.Sprt([], 0, 10, self.COUNTS)
         strict = match_estimate.Sprt([], 0, 10, self.COUNTS, alpha=0.01, beta=0.01)

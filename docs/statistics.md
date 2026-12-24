@@ -40,6 +40,28 @@ every set of counts. Where both converge they agree. Hypotheses are limited to
 100 normalized elo either side of nought, which is wider than the bounds a test
 normally uses.
 
+## The estimate of a test that stopped
+
+A sequential test ends when its games look one way strongly enough, so the
+estimate it ends with leans that way. A pass is likely to overstate the
+difference and a fail to understate it, and the report of a test that settled
+says so. The interval beside the estimate does not allow for it.
+
+In a simulation of 1,000 tests a row, judged every 250 pairs by mache's own
+code, with the pair scores drawn from the distribution of a real 6,000 game
+match shifted to each true difference (all in logistic elo):
+
+| test | true difference | tests that passed | mean estimate of those |
+| --- | ---: | ---: | ---: |
+| [0, 5], at most 3,000 pairs | +5 | 22% | +10.8 |
+| [0, 5], at most 3,000 pairs | +10 | 79% | +12.5 |
+| [0, 10], at most 1,000 pairs | +5 | 8% | +18.8 |
+| [0, 10], at most 1,000 pairs | +10 | 29% | +18.6 |
+
+So a pass says the candidate is likely stronger, and is a poor way to say by
+how much. For that, play a match with the number of games fixed beforehand.
+The `--line` and `--trailer` forms carry the verdict and not the warning.
+
 ## Reading a rating estimate
 
 `rating-estimate` holds every opponent at its published figure and fits the one
