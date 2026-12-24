@@ -89,7 +89,7 @@ def keys_at(lines, start, depth):
         here = indent_of(line)
         if here < depth:
             break
-        if here == depth and (key := re.match(r"([a-z_]+):", line.strip())):
+        if here == depth and (key := re.match(r"([a-z][a-z0-9_]*):", line.strip())):
             found.add(key.group(1))
     return found
 

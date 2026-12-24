@@ -13,8 +13,8 @@ runners and puts the result in the run summary.
 - if the repository belongs to an organisation, its Actions settings have to
   allow actions and reusable workflows from other repositories
 
-So far mache has only been run from public repositories. In a private one,
-stick to tags, commits and the branch you run from for now:
+So far mache has only been run from public repositories. In a private one, a
+pull request number doesn't resolve, but branches, tags and commits do:
 [actions/resolve-ref](https://github.com/aywrite/mache/blob/main/actions/resolve-ref/README.md#in-a-private-repository)
 has why.
 
