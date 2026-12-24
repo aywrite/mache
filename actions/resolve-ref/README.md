@@ -18,6 +18,7 @@ for by name.
 | input | default | what it is |
 | --- | --- | --- |
 | `ref` | `""` | what to resolve; may be empty |
+| `label` | `the ref` | which side this is, named in the error when it does not resolve |
 | `when_empty` | `fail` | `head`, `last-release` or `fail` |
 | `release_glob` | `v[0-9]*` | the tag pattern `last-release` looks through |
 

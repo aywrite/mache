@@ -122,8 +122,9 @@ run avoids all of this.
 `elo0` and `elo1` are logistic elo unless `sprt_model` says `normalized`. A
 test carried on in a second run should be given the same model again. Nothing
 checks that, and the error rates only hold for a test judged under one model
-throughout. The main
-README has how long a normalized test runs at two sets of bounds.
+throughout.
+[What hosted runners can measure](https://aywrite.github.io/mache/limits/) has
+how long a normalized test runs at two sets of bounds.
 
 Three outputs come back rather than one. `verdict` is `passed`, `failed` or
 `inconclusive`, and is empty when the run was not a sequential test. `carried`
