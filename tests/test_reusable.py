@@ -53,7 +53,7 @@ VERSION = re.compile(r'^__version__ = "(\d+\.\d+\.\d+)"$', re.MULTILINE)
 REUSABLE = ["strength.yml", "calibrate.yml", "batch.yml"]
 
 # the stages strength.yml has written out, which is the cap it accepts
-LADDER = 4
+LADDER = 12
 
 # `uses: aywrite/mache/actions/<name>@<ref>`
 SELF_USE = re.compile(r"uses:\s*aywrite/mache/actions/([a-z-]+)@(\S+)")

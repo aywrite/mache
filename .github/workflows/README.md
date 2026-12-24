@@ -105,11 +105,19 @@ before it reports inconclusive:
 stops as soon as the pooled pairs cross a bound. The default is `1`, which is
 one batch and exactly what a caller played before this existed.
 
-Four is as deep as the ladder goes. Actions has no loop and `uses:` is not an
+Twelve is as deep as the ladder goes. Actions has no loop and `uses:` is not an
 expression, so the stages are written out in `strength.yml` and their number is
 the ceiling; asking for more is refused rather than quietly truncated. A test
 that wants more carries on in a second run, the way every batch did before:
 take the `carried` output and hand it to the next run as `prior_pairs`.
+
+A second run has a seed of its own, so it can start among the openings the
+first one played, and those would then be counted twice. Until these workflows
+carry the opening themselves, set `seed` in the second run to the first run's
+seed plus the pairs that run was planned for (`games` / 2 x `batches`), and
+keep `games`, `shards` and `batches` the same. The first run's seed is in its
+summary, and is its run id where none was given. More `batches` in the first
+run avoids all of this.
 
 `elo0` and `elo1` are logistic elo unless `sprt_model` says `normalized`. A
 test carried on in a second run should be given the same model again. Nothing
