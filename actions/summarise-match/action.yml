@@ -41,7 +41,12 @@ inputs:
     description: The alternative the test is against.
     default: "5"
   prior_pairs:
-    description: The pair counts of the batches already played.
+    description: The pair counts of the batches already played, as the last one gave them.
+    default: ""
+  next_opening:
+    description: >
+      What play-shard gave as `next_opening`. It is added to `carried` after an
+      `@`, for a test that may be carried on in another run. Empty adds nothing.
     default: ""
   sprt_model:
     description: >
@@ -97,6 +102,7 @@ runs:
         ELO0: ${{ inputs.elo0 }}
         ELO1: ${{ inputs.elo1 }}
         PRIOR_PAIRS: ${{ inputs.prior_pairs }}
+        NEXT_OPENING: ${{ inputs.next_opening }}
         SPRT_MODEL: ${{ inputs.sprt_model }}
         SPRT_ALPHA: ${{ inputs.alpha }}
         SPRT_BETA: ${{ inputs.beta }}

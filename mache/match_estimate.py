@@ -674,6 +674,20 @@ def read_prior(spec: str) -> list[int]:
     return counts
 
 
+def split_prior(spec: str) -> tuple[str, int | None]:
+    """The counts of a carried test, and the opening it carries on from.
+
+    `4,18,72,38,18@20168` is both. The opening is optional, since a caller that
+    chains its batches inside one run has the seed to keep them apart."""
+    counts, at, opening = spec.partition("@")
+    if not at:
+        return counts, None
+    opening = opening.strip()
+    if not counts.strip() or not opening.isdecimal() or int(opening) < 1:
+        raise ValueError(f"{spec!r} is not counts and the opening after them")
+    return counts, int(opening)
+
+
 def number(value: float) -> str:
     """A hypothesis or a bound, carrying the decimals only when it has any."""
     return str(round(value)) if float(value).is_integer() else f"{value:.2f}"
@@ -719,7 +733,9 @@ class Sprt:
         model: str = "logistic",
         alpha: float = ALPHA,
         beta: float = BETA,
+        next_opening: int | None = None,
     ):
+        self.next_opening = next_opening
         if model not in MODELS:
             raise ValueError(f"the model is one of {', '.join(MODELS)}, not {model}")
         for name, rate in (("alpha", alpha), ("beta", beta)):
@@ -795,8 +811,9 @@ class Sprt:
     @property
     def carried(self) -> str:
         """The pairs of the test so far, in the shape the next batch takes
-        them in."""
-        return ",".join(str(count) for count in self.counts)
+        them in, with the opening it starts from where the caller gave one."""
+        counts = ",".join(str(count) for count in self.counts)
+        return counts if self.next_opening is None else f"{counts}@{self.next_opening}"
 
     def __str__(self) -> str:
         return (
@@ -1215,9 +1232,15 @@ def main() -> None:
     parser.add_argument(
         "--prior-pairs",
         default="",
-        metavar="N,N,N,N,N",
+        metavar="N,N,N,N,N[@OPENING]",
         help="the pairs the earlier batches of this test played, by score,"
         " as the summary of the last one printed them",
+    )
+    parser.add_argument(
+        "--next-opening",
+        type=int,
+        help="the opening after this batch's last one, as book-slice --next"
+        " prints it, to be carried with the pairs",
     )
     parser.add_argument(
         "--model",
@@ -1259,13 +1282,19 @@ def main() -> None:
             "--elo0 and --elo1 are the two ends of one test, so both or neither"
         )
     try:
-        prior = read_prior(args.prior_pairs)
+        counts, began = split_prior(args.prior_pairs)
+        prior = read_prior(counts)
     except ValueError as bad:
         parser.error(f"--prior-pairs is a count for each pair score: {bad}")
     if args.elo0 is None and args.model != "logistic":
         parser.error("--model says what an sprt's bounds are in, so it wants --elo0")
     if args.elo0 is None and any(prior):
         parser.error("--prior-pairs carries a test on, so it wants --elo0 and --elo1")
+    if args.next_opening is not None:
+        if args.elo0 is None:
+            parser.error("--next-opening is carried by an sprt, so it wants --elo0")
+        if args.next_opening < 1:
+            parser.error("--next-opening is counted from one")
     for name, rate in (("--alpha", args.alpha), ("--beta", args.beta)):
         if rate is None:
             continue
@@ -1303,6 +1332,7 @@ def main() -> None:
                 args.model,
                 ALPHA if args.alpha is None else args.alpha,
                 BETA if args.beta is None else args.beta,
+                args.next_opening,
             )
             if args.elo0 is not None
             else None
@@ -1334,6 +1364,14 @@ def main() -> None:
         print(report(shards, estimate, text, sprt))
     if fault := match_terminations.remark(*match_terminations.count(text)):
         print(fault, file=sys.stderr)
+    if began is not None and args.next_opening is None:
+        # the counts below would otherwise lose it without a word, and the run
+        # after this one would be free to play the same openings again
+        print(
+            "the pairs carried in named an opening and no --next-opening was"
+            " given, so the ones carried out name none",
+            file=sys.stderr,
+        )
 
 
 if __name__ == "__main__":

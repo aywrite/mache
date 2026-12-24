@@ -251,3 +251,61 @@ class TestCommandLine:
             -1,
         )
         assert result.returncode != 0
+
+
+class TestCarryingOnInAnotherRun:
+    """Runs do not share a seed, so what keeps them apart is the opening the
+    earlier one says it ended at."""
+
+    def shape(self, *more, openings=BOOK, seed=16093711234):
+        result = run(
+            *("--openings", openings, "--pairs", 100, "--shards", 5),
+            *("--seed", seed, *more),
+        )
+        assert result.returncode == 0, result.stderr
+        return int(result.stdout), result.stderr
+
+    def played(self, *more, openings=BOOK, seed=16093711234):
+        """Every opening of a batch, read the way fastchess reads the book."""
+        found = []
+        for shard in range(5):
+            first, _ = self.shape("--shard", shard, *more, openings=openings, seed=seed)
+            found += [(first - 1 + pair) % openings + 1 for pair in range(100)]
+        return found
+
+    def test_three_runs_of_four_batches_never_repeat_an_opening(self):
+        # each run has a seed of its own. These are the seeds of a real test,
+        # whose second run started inside its first and replayed 566 openings
+        pooled, opening = [], None
+        for seed in (51036916333, 51060540467, 51084957068):
+            for batch in range(4):
+                where = ["--batch", batch, "--batches", 4]
+                if opening is not None:
+                    where += ["--opening", opening]
+                pooled += self.played(*where, seed=seed)
+                opening, _ = self.shape("--shard", 0, "--next", *where, seed=seed)
+        assert len(pooled) == len(set(pooled)) == 6000
+
+    def test_every_shard_says_the_same_next_opening(self):
+        assert len({self.shape("--shard", shard, "--next") for shard in range(5)}) == 1
+
+    def test_the_book_is_read_on_around_its_end(self):
+        # 800 openings, starting 200 from the end
+        played = self.played("--opening", 601, openings=800)
+        assert sorted(played) == [*range(1, 301), *range(601, 801)]
+        opening = self.shape("--shard", 0, "--next", "--opening", 601, openings=800)[0]
+        assert opening == 301
+
+    def test_a_test_longer_than_the_book_says_so(self):
+        _, remark = self.shape("--shard", 0, "--opening", 5, "--played", BOOK - 499)
+        assert "repeats its own" in remark
+        _, remark = self.shape("--shard", 0, "--opening", 5, "--played", BOOK - 500)
+        assert remark == ""
+
+    def test_an_opening_the_book_does_not_have_is_another_book(self):
+        result = run(
+            *("--openings", 100, "--pairs", 1, "--shards", 1, "--shard", 0),
+            *("--seed", 0, "--opening", 101),
+        )
+        assert result.returncode != 0
+        assert "not the book" in result.stderr

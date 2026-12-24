@@ -30,8 +30,10 @@ def book_of(directory, openings):
     return directory
 
 
-def run(workdir, pairs, shards, shard, seed="7", batch=None, batches=None):
+def run(workdir, pairs, shards, shard, seed="7", batch=None, batches=None, prior=None):
     tail = [] if batch is None else [str(batch), str(batches)]
+    if prior is not None:
+        tail = [*(tail or ["0", "1"]), prior]
     return subprocess.run(
         [
             str(SLICE),
@@ -125,3 +127,33 @@ def test_a_run_wanting_more_openings_than_the_book_holds_says_so(tmp_path):
     result = run(workdir, pairs=50, shards=2, shard=0)
     assert result.returncode == 0, result.stderr
     assert result.stderr.strip()
+
+
+def test_a_run_that_is_given_an_opening_starts_from_it(tmp_path):
+    # the seed is another run's, so it has no say in where this one starts
+    workdir = book_of(tmp_path / "tools", 1000)
+    first = sliced(run(workdir, pairs=10, shards=2, shard=0, seed="7"))
+    assert first["next_opening"] == str(int(first["start"]) + 20)
+    prior = f"1, 2,8,08,1@{first['next_opening']}"
+    for shard in range(2):
+        result = run(workdir, pairs=10, shards=2, shard=shard, seed="8", prior=prior)
+        carried = sliced(result)
+        assert int(carried["start"]) == int(first["next_opening"]) + 10 * shard
+        assert int(carried["next_opening"]) == int(first["next_opening"]) + 20
+        assert result.stderr == ""
+
+
+def test_counts_with_no_opening_are_remarked_on_in_the_first_batch(tmp_path):
+    # a later batch has the seed it shares with the first to keep it apart
+    workdir = book_of(tmp_path / "tools", 1000)
+    first = run(workdir, 10, 2, 0, batch=0, batches=2, prior="1,2,3,4,5")
+    assert sliced(first)["start"] == sliced(run(workdir, 10, 2, 0, "7", 0, 2))["start"]
+    assert "names no opening" in first.stderr
+    assert not run(workdir, 10, 2, 0, batch=1, batches=2, prior="1,2,3,4,5").stderr
+
+
+def test_the_pairs_carried_in_count_against_the_book(tmp_path):
+    workdir = book_of(tmp_path / "tools", 100)
+    result = run(workdir, pairs=10, shards=2, shard=0, prior="0,0,81,0,0@5")
+    assert result.returncode == 0
+    assert "repeats its own" in result.stderr

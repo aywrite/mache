@@ -136,7 +136,10 @@ each batch, so no two of them play the same opening. This is not a detail: the
 batches are pooled, and a position played twice would be counted twice. A
 caller writing its own job graph out of the actions has to pass `batch` and
 `batches` to `play-shard` itself, or every batch starts where the first one
-did and nothing says so.
+did and nothing says so. If its tests can carry on in another run, it also
+passes `prior_pairs` to `play-shard` in every batch, and `play-shard`'s
+`next_opening` to `summarise-match`. The counts then come back with the opening
+after them, as `4,18,72,38,18@20168`, and the next run starts there.
 
 **They share a run id and an attempt**, so the artifacts carry the batch as
 well: `<prefix>-<run>-<attempt>-batch-<n>-shard-<i>`. A run of one batch keeps

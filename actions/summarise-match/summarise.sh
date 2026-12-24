@@ -10,7 +10,7 @@
 # TIME_CONTROL, SPRT, ELO0, ELO1, PRIOR_PAIRS, SPRT_MODEL, SPRT_ALPHA,
 # SPRT_BETA and PROVENANCE. An unset SPRT_MODEL is the logistic model, and an
 # unset rate is five percent, which is what a caller got before there was a
-# choice.
+# choice. NEXT_OPENING is optional, and goes out with the pair counts.
 #
 # Writes report.md, and writes the `key=value` lines the caller wants into
 # <outputs-file>. The report goes to stdout, so it is in the job's log as well
@@ -50,6 +50,9 @@ if [ "$SPRT" = "true" ]; then
     estimate+=(--elo0 "$ELO0" --elo1 "$ELO1" --prior-pairs "$PRIOR_PAIRS"
                --model "${SPRT_MODEL:-logistic}"
                --alpha "${SPRT_ALPHA:-0.05}" --beta "${SPRT_BETA:-0.05}")
+    if [ -n "${NEXT_OPENING-}" ]; then
+        estimate+=(--next-opening "$NEXT_OPENING")
+    fi
 fi
 
 # Named for what writes it. The caller redirects this script's own stderr into

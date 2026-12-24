@@ -57,6 +57,12 @@ inputs:
       share a seed, so a caller that chains them has to say which this is or
       every batch replays the first one's openings.
     default: "0"
+  prior_pairs:
+    description: >
+      The pairs a sequential test has already played, as the last summary gave
+      them. Only the opening after the `@` is played from: this batch starts
+      there, whatever the seed and the batch say. Without one the seed decides.
+    default: ""
   time_control:
     description: >
       The time control, as fastchess reads it. With `candidate_time_control`
@@ -97,6 +103,12 @@ outputs:
   start:
     description: The opening this shard started at.
     value: ${{ steps.slice.outputs.start }}
+  next_opening:
+    description: >
+      The opening after this batch's last one, the same from every shard.
+      Handed to summarise-match, it goes with the pair counts to the run that
+      carries the test on, so that run does not play these openings again.
+    value: ${{ steps.slice.outputs.next_opening }}
   stopped_by:
     description: >
       Whether fastchess reached the game count or the cap took it. Empty when
@@ -120,10 +132,11 @@ runs:
         SEED: ${{ inputs.seed }}
         BATCH: ${{ inputs.batch }}
         BATCHES: ${{ inputs.batches }}
+        PRIOR_PAIRS: ${{ inputs.prior_pairs }}
       run: |
         BOOK_TABLE=${BOOK_TABLE:-${GITHUB_ACTION_PATH}/../../bin/book_table.sh}
         "${GITHUB_ACTION_PATH}/slice.sh" "$BOOK_TABLE" "$BOOK" "$WORKDIR" \
-          "$PAIRS" "$SHARDS" "$SHARD" "$SEED" "$BATCH" "$BATCHES" \
+          "$PAIRS" "$SHARDS" "$SHARD" "$SEED" "$BATCH" "$BATCHES" "$PRIOR_PAIRS" \
           > slice.txt 2> remarks.txt \
           || { echo "::error::$(cat remarks.txt)"; exit 1; }
         while read -r remark; do
