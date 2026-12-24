@@ -145,6 +145,22 @@ after them, as `4,18,72,38,18@20168`, and the next run starts there.
 well: `<prefix>-<run>-<attempt>-batch-<n>-shard-<i>`. A run of one batch keeps
 the name it had, without the batch in it.
 
+## A clock for one side
+
+`candidate_time_control` gives the candidate a clock of its own and leaves
+`time_control` to the baseline. With the same commit on both sides that is a
+time odds match, which prices the time rather than a change:
+
+```yaml
+      candidate: v1.2.0
+      baseline: v1.2.0
+      time_control: 10+0.1
+      candidate_time_control: 20+0.2
+```
+
+Where both sides are the same ref, the candidate is called `v1.2.0-candidate`
+in the games and the report. The report and the trailer name both clocks, as `20+0.2 against 10+0.1`.
+
 ## Pinning
 
 Call these at a tag.
