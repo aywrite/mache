@@ -2,6 +2,26 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.9.0] - 2026-12-24
+
+### Features
+
+- *(action)* Carry the next opening with the pairs of a sequential test
+- *(package)* Say which way a stopped test's estimate leans
+
+### Bug Fixes
+
+- *(action)* Refuse prior_pairs when there is no sequential test
+
+### Documentation
+
+- *(action)* Give every action a readme
+
+### Development
+
+- *(ci)* Let strength.yml chain up to twelve batches
+- *(ci)* Let strength.yml give the candidate a clock of its own
+
 ## [0.8.0] - 2026-10-08
 
 ### Features
