@@ -4,7 +4,7 @@ Works out the shard list and the pairs each shard plays, and refuses a match
 that could not be played or judged before a runner builds an engine for it.
 
 ```yaml
-- uses: aywrite/mache/actions/plan-shards@<sha> # v0.8.0
+- uses: aywrite/mache/actions/plan-shards@<sha> # v0.9.0
   id: plan
   with:
     games: 500

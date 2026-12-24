@@ -5,7 +5,7 @@ engines have to be built and in `workdir` first, where `actions/setup` leaves
 fastchess and the books.
 
 ```yaml
-- uses: aywrite/mache/actions/play-shard@<sha> # v0.8.0
+- uses: aywrite/mache/actions/play-shard@<sha> # v0.9.0
   with:
     candidate: new
     candidate_binary: ./new
