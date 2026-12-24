@@ -311,6 +311,28 @@ def test_a_stage_plays_only_where_the_one_before_settled_nothing():
         assert carried in body, f"batch{stage} does not carry batch{stage - 1}'s pairs"
 
 
+def test_a_number_is_handed_to_a_batch_as_a_number():
+    # a job output is a string whatever is in it. GitHub refuses one for a
+    # number input when it comes to start the batch, so the run fails with no
+    # job to show for it, and nothing that only reads the files says so
+    numbers = set(
+        re.findall(
+            r"^      (\w+):\n(?:        .*\n)*?        type: number$",
+            text_of("batch.yml"),
+            re.MULTILINE,
+        )
+    )
+    assert {"count", "pairs", "play_timeout"} <= numbers
+    handed = re.findall(
+        r"^      (\w+): \$\{\{ (.*needs\..*) \}\}$",
+        text_of("strength.yml"),
+        re.MULTILINE,
+    )
+    checked = [value for name, value in handed if name in numbers]
+    assert len(checked) == 3 * LADDER
+    assert all(value.startswith("fromJSON(") for value in checked)
+
+
 def test_a_batch_carries_the_opening_it_ended_at():
     # without all of these a second run starts at its own seed, which can be
     # among the openings the first one played

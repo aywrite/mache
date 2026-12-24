@@ -314,6 +314,9 @@ jobs:
   # waiting on that batch would be skipped before its verdict was read. A shard
   # that fell over is a smaller sample; what stops the ladder is an empty
   # verdict.
+  #
+  # A job output is always a string, and GitHub does not start a called
+  # workflow whose number input is handed one, so those go through fromJSON.
   batch1:
     needs: resolve
     if: needs.resolve.outputs.baseline_sha != ''
@@ -332,8 +335,8 @@ jobs:
       baseline_name: ${{ needs.resolve.outputs.baseline_name }}
       baseline_sha: ${{ needs.resolve.outputs.baseline_sha }}
       shards: ${{ needs.resolve.outputs.shards }}
-      count: ${{ needs.resolve.outputs.count }}
-      pairs: ${{ needs.resolve.outputs.pairs }}
+      count: ${{ fromJSON(needs.resolve.outputs.count) }}
+      pairs: ${{ fromJSON(needs.resolve.outputs.pairs) }}
       play_timeout: ${{ fromJSON(needs.resolve.outputs.play_timeout) }}
       book: ${{ needs.resolve.outputs.book }}
       book_table: ${{ inputs.book_table }}
@@ -375,8 +378,8 @@ jobs:
       baseline_name: ${{ needs.resolve.outputs.baseline_name }}
       baseline_sha: ${{ needs.resolve.outputs.baseline_sha }}
       shards: ${{ needs.resolve.outputs.shards }}
-      count: ${{ needs.resolve.outputs.count }}
-      pairs: ${{ needs.resolve.outputs.pairs }}
+      count: ${{ fromJSON(needs.resolve.outputs.count) }}
+      pairs: ${{ fromJSON(needs.resolve.outputs.pairs) }}
       play_timeout: ${{ fromJSON(needs.resolve.outputs.play_timeout) }}
       book: ${{ needs.resolve.outputs.book }}
       book_table: ${{ inputs.book_table }}
@@ -418,8 +421,8 @@ jobs:
       baseline_name: ${{ needs.resolve.outputs.baseline_name }}
       baseline_sha: ${{ needs.resolve.outputs.baseline_sha }}
       shards: ${{ needs.resolve.outputs.shards }}
-      count: ${{ needs.resolve.outputs.count }}
-      pairs: ${{ needs.resolve.outputs.pairs }}
+      count: ${{ fromJSON(needs.resolve.outputs.count) }}
+      pairs: ${{ fromJSON(needs.resolve.outputs.pairs) }}
       play_timeout: ${{ fromJSON(needs.resolve.outputs.play_timeout) }}
       book: ${{ needs.resolve.outputs.book }}
       book_table: ${{ inputs.book_table }}
@@ -461,8 +464,8 @@ jobs:
       baseline_name: ${{ needs.resolve.outputs.baseline_name }}
       baseline_sha: ${{ needs.resolve.outputs.baseline_sha }}
       shards: ${{ needs.resolve.outputs.shards }}
-      count: ${{ needs.resolve.outputs.count }}
-      pairs: ${{ needs.resolve.outputs.pairs }}
+      count: ${{ fromJSON(needs.resolve.outputs.count) }}
+      pairs: ${{ fromJSON(needs.resolve.outputs.pairs) }}
       play_timeout: ${{ fromJSON(needs.resolve.outputs.play_timeout) }}
       book: ${{ needs.resolve.outputs.book }}
       book_table: ${{ inputs.book_table }}
@@ -504,8 +507,8 @@ jobs:
       baseline_name: ${{ needs.resolve.outputs.baseline_name }}
       baseline_sha: ${{ needs.resolve.outputs.baseline_sha }}
       shards: ${{ needs.resolve.outputs.shards }}
-      count: ${{ needs.resolve.outputs.count }}
-      pairs: ${{ needs.resolve.outputs.pairs }}
+      count: ${{ fromJSON(needs.resolve.outputs.count) }}
+      pairs: ${{ fromJSON(needs.resolve.outputs.pairs) }}
       play_timeout: ${{ fromJSON(needs.resolve.outputs.play_timeout) }}
       book: ${{ needs.resolve.outputs.book }}
       book_table: ${{ inputs.book_table }}
@@ -547,8 +550,8 @@ jobs:
       baseline_name: ${{ needs.resolve.outputs.baseline_name }}
       baseline_sha: ${{ needs.resolve.outputs.baseline_sha }}
       shards: ${{ needs.resolve.outputs.shards }}
-      count: ${{ needs.resolve.outputs.count }}
-      pairs: ${{ needs.resolve.outputs.pairs }}
+      count: ${{ fromJSON(needs.resolve.outputs.count) }}
+      pairs: ${{ fromJSON(needs.resolve.outputs.pairs) }}
       play_timeout: ${{ fromJSON(needs.resolve.outputs.play_timeout) }}
       book: ${{ needs.resolve.outputs.book }}
       book_table: ${{ inputs.book_table }}
@@ -590,8 +593,8 @@ jobs:
       baseline_name: ${{ needs.resolve.outputs.baseline_name }}
       baseline_sha: ${{ needs.resolve.outputs.baseline_sha }}
       shards: ${{ needs.resolve.outputs.shards }}
-      count: ${{ needs.resolve.outputs.count }}
-      pairs: ${{ needs.resolve.outputs.pairs }}
+      count: ${{ fromJSON(needs.resolve.outputs.count) }}
+      pairs: ${{ fromJSON(needs.resolve.outputs.pairs) }}
       play_timeout: ${{ fromJSON(needs.resolve.outputs.play_timeout) }}
       book: ${{ needs.resolve.outputs.book }}
       book_table: ${{ inputs.book_table }}
@@ -633,8 +636,8 @@ jobs:
       baseline_name: ${{ needs.resolve.outputs.baseline_name }}
       baseline_sha: ${{ needs.resolve.outputs.baseline_sha }}
       shards: ${{ needs.resolve.outputs.shards }}
-      count: ${{ needs.resolve.outputs.count }}
-      pairs: ${{ needs.resolve.outputs.pairs }}
+      count: ${{ fromJSON(needs.resolve.outputs.count) }}
+      pairs: ${{ fromJSON(needs.resolve.outputs.pairs) }}
       play_timeout: ${{ fromJSON(needs.resolve.outputs.play_timeout) }}
       book: ${{ needs.resolve.outputs.book }}
       book_table: ${{ inputs.book_table }}
@@ -676,8 +679,8 @@ jobs:
       baseline_name: ${{ needs.resolve.outputs.baseline_name }}
       baseline_sha: ${{ needs.resolve.outputs.baseline_sha }}
       shards: ${{ needs.resolve.outputs.shards }}
-      count: ${{ needs.resolve.outputs.count }}
-      pairs: ${{ needs.resolve.outputs.pairs }}
+      count: ${{ fromJSON(needs.resolve.outputs.count) }}
+      pairs: ${{ fromJSON(needs.resolve.outputs.pairs) }}
       play_timeout: ${{ fromJSON(needs.resolve.outputs.play_timeout) }}
       book: ${{ needs.resolve.outputs.book }}
       book_table: ${{ inputs.book_table }}
@@ -719,8 +722,8 @@ jobs:
       baseline_name: ${{ needs.resolve.outputs.baseline_name }}
       baseline_sha: ${{ needs.resolve.outputs.baseline_sha }}
       shards: ${{ needs.resolve.outputs.shards }}
-      count: ${{ needs.resolve.outputs.count }}
-      pairs: ${{ needs.resolve.outputs.pairs }}
+      count: ${{ fromJSON(needs.resolve.outputs.count) }}
+      pairs: ${{ fromJSON(needs.resolve.outputs.pairs) }}
       play_timeout: ${{ fromJSON(needs.resolve.outputs.play_timeout) }}
       book: ${{ needs.resolve.outputs.book }}
       book_table: ${{ inputs.book_table }}
@@ -762,8 +765,8 @@ jobs:
       baseline_name: ${{ needs.resolve.outputs.baseline_name }}
       baseline_sha: ${{ needs.resolve.outputs.baseline_sha }}
       shards: ${{ needs.resolve.outputs.shards }}
-      count: ${{ needs.resolve.outputs.count }}
-      pairs: ${{ needs.resolve.outputs.pairs }}
+      count: ${{ fromJSON(needs.resolve.outputs.count) }}
+      pairs: ${{ fromJSON(needs.resolve.outputs.pairs) }}
       play_timeout: ${{ fromJSON(needs.resolve.outputs.play_timeout) }}
       book: ${{ needs.resolve.outputs.book }}
       book_table: ${{ inputs.book_table }}
@@ -805,8 +808,8 @@ jobs:
       baseline_name: ${{ needs.resolve.outputs.baseline_name }}
       baseline_sha: ${{ needs.resolve.outputs.baseline_sha }}
       shards: ${{ needs.resolve.outputs.shards }}
-      count: ${{ needs.resolve.outputs.count }}
-      pairs: ${{ needs.resolve.outputs.pairs }}
+      count: ${{ fromJSON(needs.resolve.outputs.count) }}
+      pairs: ${{ fromJSON(needs.resolve.outputs.pairs) }}
       play_timeout: ${{ fromJSON(needs.resolve.outputs.play_timeout) }}
       book: ${{ needs.resolve.outputs.book }}
       book_table: ${{ inputs.book_table }}
