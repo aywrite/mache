@@ -44,9 +44,17 @@ on:
         type: number
         default: 5
       time_control:
-        description: Passed to fastchess as tc.
+        description: >
+          Passed to fastchess as tc. With candidate_time_control set it is the
+          baseline's alone.
         type: string
         default: 10+0.1
+      candidate_time_control:
+        description: >
+          A clock for the candidate alone, for a time odds match. Empty gives
+          both sides time_control.
+        type: string
+        default: ""
       book:
         description: The opening set, one the book table knows.
         type: string
@@ -206,7 +214,9 @@ jobs:
     outputs:
       baseline_name: ${{ steps.baseline.outputs.name }}
       baseline_sha: ${{ steps.baseline.outputs.sha }}
-      candidate_name: ${{ steps.candidate.outputs.name }}
+      # one build against itself is a time odds match, and the games are read
+      # back by name, so the two sides cannot share one
+      candidate_name: ${{ steps.candidate.outputs.name == steps.baseline.outputs.name && format('{0}-candidate', steps.candidate.outputs.name) || steps.candidate.outputs.name }}
       candidate_sha: ${{ steps.candidate.outputs.sha }}
       shards: ${{ steps.plan.outputs.shards }}
       count: ${{ steps.plan.outputs.count }}
@@ -325,6 +335,7 @@ jobs:
       book_table: ${{ inputs.book_table }}
       seed: ${{ inputs.seed || github.run_id }}
       time_control: ${{ inputs.time_control }}
+      candidate_time_control: ${{ inputs.candidate_time_control }}
       sprt: ${{ inputs.sprt }}
       elo0: ${{ inputs.elo0 }}
       elo1: ${{ inputs.elo1 }}
@@ -367,6 +378,7 @@ jobs:
       book_table: ${{ inputs.book_table }}
       seed: ${{ inputs.seed || github.run_id }}
       time_control: ${{ inputs.time_control }}
+      candidate_time_control: ${{ inputs.candidate_time_control }}
       sprt: ${{ inputs.sprt }}
       elo0: ${{ inputs.elo0 }}
       elo1: ${{ inputs.elo1 }}
@@ -409,6 +421,7 @@ jobs:
       book_table: ${{ inputs.book_table }}
       seed: ${{ inputs.seed || github.run_id }}
       time_control: ${{ inputs.time_control }}
+      candidate_time_control: ${{ inputs.candidate_time_control }}
       sprt: ${{ inputs.sprt }}
       elo0: ${{ inputs.elo0 }}
       elo1: ${{ inputs.elo1 }}
@@ -451,6 +464,7 @@ jobs:
       book_table: ${{ inputs.book_table }}
       seed: ${{ inputs.seed || github.run_id }}
       time_control: ${{ inputs.time_control }}
+      candidate_time_control: ${{ inputs.candidate_time_control }}
       sprt: ${{ inputs.sprt }}
       elo0: ${{ inputs.elo0 }}
       elo1: ${{ inputs.elo1 }}
@@ -493,6 +507,7 @@ jobs:
       book_table: ${{ inputs.book_table }}
       seed: ${{ inputs.seed || github.run_id }}
       time_control: ${{ inputs.time_control }}
+      candidate_time_control: ${{ inputs.candidate_time_control }}
       sprt: ${{ inputs.sprt }}
       elo0: ${{ inputs.elo0 }}
       elo1: ${{ inputs.elo1 }}
@@ -535,6 +550,7 @@ jobs:
       book_table: ${{ inputs.book_table }}
       seed: ${{ inputs.seed || github.run_id }}
       time_control: ${{ inputs.time_control }}
+      candidate_time_control: ${{ inputs.candidate_time_control }}
       sprt: ${{ inputs.sprt }}
       elo0: ${{ inputs.elo0 }}
       elo1: ${{ inputs.elo1 }}
@@ -577,6 +593,7 @@ jobs:
       book_table: ${{ inputs.book_table }}
       seed: ${{ inputs.seed || github.run_id }}
       time_control: ${{ inputs.time_control }}
+      candidate_time_control: ${{ inputs.candidate_time_control }}
       sprt: ${{ inputs.sprt }}
       elo0: ${{ inputs.elo0 }}
       elo1: ${{ inputs.elo1 }}
@@ -619,6 +636,7 @@ jobs:
       book_table: ${{ inputs.book_table }}
       seed: ${{ inputs.seed || github.run_id }}
       time_control: ${{ inputs.time_control }}
+      candidate_time_control: ${{ inputs.candidate_time_control }}
       sprt: ${{ inputs.sprt }}
       elo0: ${{ inputs.elo0 }}
       elo1: ${{ inputs.elo1 }}
@@ -661,6 +679,7 @@ jobs:
       book_table: ${{ inputs.book_table }}
       seed: ${{ inputs.seed || github.run_id }}
       time_control: ${{ inputs.time_control }}
+      candidate_time_control: ${{ inputs.candidate_time_control }}
       sprt: ${{ inputs.sprt }}
       elo0: ${{ inputs.elo0 }}
       elo1: ${{ inputs.elo1 }}
@@ -703,6 +722,7 @@ jobs:
       book_table: ${{ inputs.book_table }}
       seed: ${{ inputs.seed || github.run_id }}
       time_control: ${{ inputs.time_control }}
+      candidate_time_control: ${{ inputs.candidate_time_control }}
       sprt: ${{ inputs.sprt }}
       elo0: ${{ inputs.elo0 }}
       elo1: ${{ inputs.elo1 }}
@@ -745,6 +765,7 @@ jobs:
       book_table: ${{ inputs.book_table }}
       seed: ${{ inputs.seed || github.run_id }}
       time_control: ${{ inputs.time_control }}
+      candidate_time_control: ${{ inputs.candidate_time_control }}
       sprt: ${{ inputs.sprt }}
       elo0: ${{ inputs.elo0 }}
       elo1: ${{ inputs.elo1 }}
@@ -787,6 +808,7 @@ jobs:
       book_table: ${{ inputs.book_table }}
       seed: ${{ inputs.seed || github.run_id }}
       time_control: ${{ inputs.time_control }}
+      candidate_time_control: ${{ inputs.candidate_time_control }}
       sprt: ${{ inputs.sprt }}
       elo0: ${{ inputs.elo0 }}
       elo1: ${{ inputs.elo1 }}

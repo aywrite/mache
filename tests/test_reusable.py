@@ -339,6 +339,26 @@ def test_a_shard_that_fell_over_does_not_stop_the_ladder():
         )
 
 
+def test_the_candidate_clock_reaches_every_stage_and_every_record():
+    # a stage that dropped it would play its batch on level clocks and pool it
+    # with the ones that did not, and a summary that dropped it would quote a
+    # time odds match as an ordinary one
+    passed = "candidate_time_control: ${{ inputs.candidate_time_control }}"
+    assert text_of("strength.yml").count(passed) == LADDER
+    body = text_of("batch.yml")
+    assert body.count(passed) == 1
+    assert 'echo "candidate_time_control: ${CANDIDATE_TIME_CONTROL}"' in body
+    assert "format('{0} against {1}', inputs.candidate_time_control" in body
+
+
+def test_the_two_sides_never_share_a_name():
+    # the games are read back by name, and a time odds match gives one ref
+    # twice
+    body = text_of("strength.yml")
+    assert "steps.candidate.outputs.name == steps.baseline.outputs.name" in body
+    assert "format('{0}-candidate', steps.candidate.outputs.name)" in body
+
+
 def test_a_batch_names_itself_in_the_artifacts_it_writes_and_reads():
     # every batch of one test shares a run id and an attempt. Without the
     # batch in the name, a later batch would collide on upload and its summary
