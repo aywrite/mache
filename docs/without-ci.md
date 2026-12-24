@@ -45,4 +45,6 @@ match-estimate shard-0/games.pgn shard-1/games.pgn \
 `--elo0`, `--elo1`, `--prior-pairs` and `--model` run the sequential test here
 the same way they do in a workflow. A test played in several batches passes
 `--batches` and `--batch` to `book-slice` as well, so that a later batch does
-not replay an earlier one's openings.
+not replay an earlier one's openings. Batches with different seeds use
+`--next` and `--opening` for that, which
+[Using the tools](tools.md#book-slice) describes.

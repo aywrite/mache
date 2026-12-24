@@ -371,7 +371,7 @@ jobs:
     # twice, and the test would report a tighter interval than its games
     # earned with nothing failing and nothing to read back.
     #
-    # So the two batches are played for real and their openings compared. At
+    # So the batches are played for real and their openings compared. At
     # seed 7 over 34,700 openings, two batches of one shard of two pairs start
     # at 8 and at 10.
     runs-on: ubuntu-latest
@@ -434,14 +434,39 @@ jobs:
           time_control: 1+0.01
           max_match_minutes: 5
 
-      - name: The two batches played different openings
+      - name: Keep the second batch's games
+        run: mv tools/games.pgn second.pgn
+
+      # and a third in what would be another run, whose seed is its own. This
+      # one would start it at the first batch's opening, and the opening the
+      # second handed on is what stops it
+      - uses: ./actions/play-shard # zizmor: ignore[self-repository]
+        id: third
+        with:
+          candidate: new
+          candidate_binary: ./new
+          opponent: old
+          opponent_binary: ./old
+          book: 8moves_v3
+          book_table: tests/fixtures/books.sh
+          pairs: 2
+          shards: 1
+          shard: 0
+          seed: 7
+          prior_pairs: 0,1,2,1,0@${{ steps.second.outputs.next_opening }}
+          time_control: 1+0.01
+          max_match_minutes: 5
+
+      - name: The batches played different openings
         env:
           FIRST: ${{ steps.first.outputs.start }}
           SECOND: ${{ steps.second.outputs.start }}
+          THIRD: ${{ steps.third.outputs.start }}
         run: |
           # what each was told to play
           test "$FIRST" = "8"
           test "$SECOND" = "10"
+          test "$THIRD" = "12"
 
           # and what it actually played, which is the part a wrong index
           # would not show. fastchess writes the opening it was given as the
@@ -451,11 +476,14 @@ jobs:
             awk '/^1\./ { print substr($0, 1, 60) }' "$1" | sort -u
           }
           openings first.pgn > first.txt
-          openings tools/games.pgn > second.txt
-          test -s first.txt
-          test -s second.txt
-          if [ -n "$(comm -12 first.txt second.txt)" ]; then
-            echo "::error::the two batches played openings in common, so the pooled estimate would count them twice"
-            comm -12 first.txt second.txt
+          openings second.pgn > second.txt
+          openings tools/games.pgn > third.txt
+          for batch in first second third; do
+            test -s "$batch.txt"
+          done
+          repeated=$(sort first.txt second.txt third.txt | uniq -d)
+          if [ -n "$repeated" ]; then
+            echo "::error::two batches played openings in common, so the pooled estimate would count them twice"
+            echo "$repeated"
             exit 1
           fi

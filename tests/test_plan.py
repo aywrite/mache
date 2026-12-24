@@ -98,6 +98,11 @@ class TestShards:
         # the summary prints them with spaces, and they are pasted back
         assert shards(100, 1, sprt="true", prior="1, 2, 3, 4, 5").returncode == 0
 
+    def test_an_opening_may_follow_the_counts(self):
+        assert shards(100, 1, sprt="true", prior="1,2,3,4,5@20168").returncode == 0
+        for bad in ("1,2,3,4,5@", "1,2,3,4,5@0", "1,2,3,4,5@x", "@20168"):
+            assert shards(100, 1, sprt="true", prior=bad).returncode != 0, bad
+
     def test_prior_pairs_without_a_test_are_refused(self):
         # they were dropped in silence, and the report was of one batch
         result = shards(100, 1, sprt="false", prior="1,2,3,4,5")

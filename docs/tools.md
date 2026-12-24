@@ -189,3 +189,10 @@ batches are chained inside one run, because they share a seed: each reserving
 its own games alone would start every batch where the first one started, and
 the pooled estimate would count those positions twice with nothing failing.
 A caller that passes neither plays what an unbatched run plays.
+
+Batches played in separate runs have separate seeds, so there the opening is
+passed on instead. `--next` prints the opening after the batch's last one, and
+the run that carries the test on gives that as `--opening`, which it starts
+from whatever its seed is. `match-estimate --next-opening` puts it with the pair
+counts, as in `4,18,72,38,18@20168`, and `--prior-pairs` takes them in that
+form. `--opening` takes the number alone.

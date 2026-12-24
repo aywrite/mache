@@ -42,8 +42,8 @@ if [ "$sprt" = "true" ]; then
     # the digits are capped at eight, where the summary caps them.
     prior_pairs="${prior_pairs//[[:space:]]/}"
     if [ -n "$prior_pairs" ] \
-       && ! [[ "$prior_pairs" =~ ^[0-9]{1,8}(,[0-9]{1,8}){4}$ ]]; then
-        echo "plan.sh: prior_pairs is a count for each of the five pair scores, got ${prior_pairs}" >&2
+       && ! [[ "$prior_pairs" =~ ^[0-9]{1,8}(,[0-9]{1,8}){4}(@[1-9][0-9]{0,8})?$ ]]; then
+        echo "plan.sh: prior_pairs is a count for each of the five pair scores, and @ and an opening after them if the last run gave one, got ${prior_pairs}" >&2
         exit 1
     fi
     if ! awk -v null="$elo0" -v alternative="$elo1" \

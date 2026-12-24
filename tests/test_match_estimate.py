@@ -701,6 +701,33 @@ class TestSequential:
         )
         assert "Launch another batch with prior_pairs set to 1,0,2,0,1." in printed
 
+    def test_the_opening_to_carry_on_from_goes_with_the_counts(self, tmp_path):
+        games = tmp_path / "games.pgn"
+        games.write_text(drawn(1) + pair(2), encoding="utf-8")
+
+        def asked(*more):
+            return subprocess.run(
+                [*COMMAND, str(games), "--candidate", "new", "--baseline", "old"]
+                + ["--elo0", "0", "--elo1", "10", *more],
+                check=False,
+                capture_output=True,
+                text=True,
+            )
+
+        prior = ["--prior-pairs", "1,0,1,0,0@8"]
+        given = asked(*prior, "--next-opening", "10")
+        assert "prior_pairs set to 1,0,2,0,1@10." in given.stdout
+        assert given.stderr == ""
+        read = json.loads(asked(*prior, "--next-opening", "10", "--json").stdout)
+        assert read["sprt"]["carried"] == "1,0,2,0,1@10"
+        assert read["sprt"]["prior"] == [1, 0, 1, 0, 0]
+        # an opening that comes in and does not go out is said, not dropped
+        dropped = asked(*prior)
+        assert "prior_pairs set to 1,0,2,0,1." in dropped.stdout
+        assert "name none" in dropped.stderr
+        for bad in ("1,0,1,0,0@", "@8", "1,0,1,0,0@0", "1,0,1,0,0@x"):
+            assert asked("--prior-pairs", bad).returncode == 2, bad
+
     def test_a_test_that_settled_says_what_it_settled(self, tmp_path):
         shards, estimate, text = pooled(tmp_path, [drawn(1) + pair(2)])
         pairs = [score for one in shards for score in one.pairs]

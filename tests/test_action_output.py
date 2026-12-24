@@ -204,7 +204,7 @@ def games(tmp_path):
     return tmp_path, stub
 
 
-def summarise(root, stub, outputs, sprt="false", model=None, rates=None):
+def summarise(root, stub, outputs, sprt="false", model=None, rates=None, opening=None):
     return subprocess.run(
         [str(SUMMARISE), "shards", str(outputs)],
         cwd=root,
@@ -228,6 +228,7 @@ def summarise(root, stub, outputs, sprt="false", model=None, rates=None):
             **(
                 {} if rates is None else {"SPRT_ALPHA": rates[0], "SPRT_BETA": rates[1]}
             ),
+            **({} if opening is None else {"NEXT_OPENING": opening}),
             "PROVENANCE": "",
             "GITHUB_STEP_SUMMARY": str(root / "step_summary"),
             "GITHUB_RUN_ATTEMPT": "1",
@@ -364,6 +365,29 @@ class TestSummarisingAMatch:
         alpha, beta = expected
         for asked in (root / "asked").read_text().splitlines():
             assert f"--alpha {alpha} --beta {beta}" in asked, asked
+
+    @pytest.mark.parametrize("opening", [None, "", "20168"])
+    def test_the_next_opening_reaches_the_estimate(self, games, opening):
+        root, stub = games
+        executable(
+            stub / "python3",
+            f"""
+            if [ "$1" = "-m" ] && [ "$2" = "mache.match_estimate" ]; then
+                echo "$@" >> {root / "asked"}
+                for argument in "$@"; do
+                    [ "$argument" = "--json" ] && echo '{{"sprt": null}}' && exit 0
+                done
+                echo "+3 ±2 Elo (200 games)"
+                exit 0
+            fi
+            exec /usr/bin/python3 "$@"
+        """,
+        )
+        result = summarise(root, stub, root / "outputs", sprt="true", opening=opening)
+        assert result.returncode == 0, result.stderr
+        for asked in (root / "asked").read_text().splitlines():
+            assert ("--next-opening 20168" in asked) == (opening == "20168"), asked
+            assert ("--next-opening" in asked) == bool(opening), asked
 
     def test_no_shard_uploaded_any_games_is_an_error(self, games):
         root, stub = games
